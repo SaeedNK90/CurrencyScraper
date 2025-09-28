@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Currency Dashboard (Pro)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>💹 Currency & Gold Dashboard</h1>
+
+    <div class="price-container">
+        <div class="price-box">
+            <h2>Dollar</h2>
+            <p id="dollar-price">Loading...</p>
+        </div>
+        <div class="price-box">
+            <h2>Gold (18K)</h2>
+            <p id="gold-price">Loading...</p>
+        </div>
+        <div class="price-box">
+            <h2>Tether</h2>
+            <p id="tether-price">Loading...</p>
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="chart-card">
+            <h3>Dollar (Last 100)</h3>
+            <canvas id="chartDollar"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Gold 18K (Last 100)</h3>
+            <canvas id="chartGold"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Tether (Last 100)</h3>
+            <canvas id="chartTether"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let chartDollar, chartGold, chartTether;
+
+        async function fetchPrices() {
+            try {
+                const res = await fetch('/api/prices');
+                const data = await res.json();
+                document.getElementById('dollar-price').innerText = formatNumber(data.dollar);
+                document.getElementById('gold-price').innerText = formatNumber(data.gold);
+                document.getElementById('tether-price').innerText = formatNumber(data.tether);
+            } catch (e) {
+                console.error('Error fetching prices:', e);
+            }
+        }
+
+        async function fetchHistory() {
+            try {
+                const res = await fetch('/api/history?n=100');
+                const data = await res.json();
+                const labels = data.labels || [];
+
+                const dsDollar = (data.dollar || []).map(v => toNumber(v));
+                const dsGold   = (data.gold   || []).map(v => toNumber(v));
+                const dsTether = (data.tether || []).map(v => toNumber(v));
+
+                // init or update charts
+                chartDollar = upsertLineChart('chartDollar', chartDollar, labels, dsDollar);
+                chartGold   = upsertLineChart('chartGold',   chartGold,   labels, dsGold);
+                chartTether = upsertLineChart('chartTether', chartTether, labels, dsTether);
+            } catch (e) {
+                console.error('Error fetching history:', e);
+            }
+        }
+
+        function toNumber(v) {
+            if (v === null || v === undefined || v === "N/A") return null;
+            const n = Number(v);
+            return isNaN(n) ? null : n;
+        }
+
+        function formatNumber(v) {
+            if (v === null || v === undefined || v === "N/A") return "N/A";
+            const n = Number(v);
+            return isNaN(n) ? String(v) : n.toLocaleString();
+        }
+
+        function upsertLineChart(canvasId, existingChart, labels, data) {
+            const cfg = {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Price',
+                        data,
+                        tension: 0.25,
+                        pointRadius: 0,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: false,
+                    scales: {
+                        x: { display: true, ticks: { maxTicksLimit: 6 } },
+                        y: { display: true }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { intersect: false, mode: 'index' }
+                    }
+                }
+            };
+
+            if (existingChart) {
+                existingChart.data.labels = labels;
+                existingChart.data.datasets[0].data = data;
+                existingChart.update();
+                return existingChart;
+            }
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            return new Chart(ctx, cfg);
+        }
+
+        // initial load
+        fetchPrices();
+        fetchHistory();
+
+        // refresh every 15s
+        setInterval(fetchPrices, 15000);
+        setInterval(fetchHistory, 15000);
+    </script>
+</body>
+</html>

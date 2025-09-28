@@ -1,0 +1,62 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fa;
+    text-align: center;
+    padding: 20px;
+    margin: 0;
+}
+
+h1 {
+    color: #333;
+}
+
+.price-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 10px 0 30px;
+    flex-wrap: wrap;
+}
+
+.price-box {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    width: 200px;
+}
+
+.price-box h2 {
+    margin: 0 0 8px;
+    color: #444;
+    font-size: 18px;
+}
+
+.price-box p {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
+}
+
+.charts {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    padding: 0 10px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.chart-card h3 {
+    margin: 0 0 10px;
+    color: #444;
+    font-size: 16px;
+    font-weight: 600;
+}
